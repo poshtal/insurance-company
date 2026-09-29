@@ -5,6 +5,6 @@ export class User {
   email: string;
   password: string;
   name: string;
-  role: Role; //customer, agent, admin
+  role: Role;
   active: boolean;
 }

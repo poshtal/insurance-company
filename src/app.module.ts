@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { UsersModule } from './users/users.module.js';
-import { CarsModule } from './Cars/cars.module.js';
+import { CarsModule } from './сars/cars.module.js';
 import { PoliciesModule } from './policies/policies.module.js';
 
 @Module({
