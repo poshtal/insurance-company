@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsersModule } from './users/users.module';
-import { CarsModule } from './cars/cars.module';
+import {CarsModule} from './сars/cars.module';
 import { PoliciesModule } from './policies/policies.module';
 
 @Module({
@@ -13,9 +13,9 @@ import { PoliciesModule } from './policies/policies.module';
       type: 'postgres',
       host: 'localhost',
       port: 5432,
-      username: 'postgres',
-      password: 'qwerty123',
-      database: 'g_88_insurance_company',
+      username: 'admin',
+      password: 'secret',
+      database: 'Insurance_company',
       autoLoadEntities: true,
       synchronize: true,
     }),
