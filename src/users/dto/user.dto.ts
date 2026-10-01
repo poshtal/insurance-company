@@ -1,8 +1,13 @@
-// dto для отправки клиенту
 import { Role } from '../enums/role.enum';
+import { ApiProperty } from '@nestjs/swagger';
 
-export class UsersDto {
+export class UserDto {
+  @ApiProperty()
   id: number;
+
+  @ApiProperty()
   name: string;
+
+  @ApiProperty()
   role: Role;
 }

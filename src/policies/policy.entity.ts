@@ -1,6 +1,6 @@
 import { InsuranceType } from './enums/insurance-type.enum';
 import { User } from '../users/user.entity';
-import {Car} from '../сars/car.entity';
+import { Car } from '../cars/car.entity';
 import {
   Column,
   Entity,

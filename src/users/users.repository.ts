@@ -7,7 +7,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 export class UsersRepository {
   constructor(
     @InjectRepository(User)
-    private readonly repository: Repository<User>
+    private readonly repository: Repository<User>,
   ) {}
 
   async save(user: User): Promise<User> {
@@ -24,5 +24,9 @@ export class UsersRepository {
 
   async deleteById(id: number): Promise<void> {
     await this.repository.delete(id);
+  }
+
+  async isEmailExists(email: string): Promise<boolean> {
+    return this.repository.existsBy({ email });
   }
 }
