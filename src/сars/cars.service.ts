@@ -2,17 +2,24 @@ import { Injectable } from '@nestjs/common';
 import { Car } from './car.entity';
 import { CarsRepository } from './cars.repository';
 import { UsersService } from '../users/users.service';
+import { CarsMapper } from './dto/cars.mapper';
+import { CarSaveDto } from './dto/car.save-dto';
+import { CarDto } from './dto/car.dto';
 
 @Injectable()
 export class CarsService {
   constructor(
     private readonly repository: CarsRepository,
     private readonly userService: UsersService,
+    private readonly carsService: CarsMapper,
   ) {}
 
-  async create(car: Car): Promise<Car> {
-    car.active = true;
-    return await this.repository.save(car);
+  async create(saveDto: CarSaveDto): Promise<CarDto> {
+    const entity: Car = this.carsService.mapDtoToEntity(saveDto);
+    entity.owner = await this.userService.getActiveEntityById(saveDto.ownerId);
+    entity.active = true;
+    await this.repository.save(entity);
+    return this.carsService.mapEntityToDto(entity);
   }
 
   async getAllActiveCars(): Promise<Car[]> {
@@ -55,7 +62,7 @@ export class CarsService {
     ownerId: number,
   ): Promise<void> {
     const car: Car = await this.getActiveCarById(carId);
-    car.owner = await this.userService.getActiveUserById(ownerId);
+    car.owner = await this.userService.getActiveEntityById(ownerId);
     await this.repository.save(car);
   }
 }

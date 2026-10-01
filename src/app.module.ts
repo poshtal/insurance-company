@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsersModule } from './users/users.module';
-import {CarsModule} from './сars/cars.module';
+import { CarsModule } from './cars/cars.module';
 import { PoliciesModule } from './policies/policies.module';
 
 @Module({
