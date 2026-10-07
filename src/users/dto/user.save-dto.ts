@@ -12,6 +12,9 @@ export class UserSaveDto {
     message:
       'Password should contain at least one digit, one capital letter and one small letter',
   })
+  @Matches(/^[^:]+$/, {
+    message: 'Password must not contain a colon',
+  })
   password: string;
 
   @ApiProperty()

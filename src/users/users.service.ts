@@ -9,12 +9,17 @@ import { UserUpdateDto } from './dto/user.update-dto';
 import { EntitySaveException } from '../exceptions/types/entity-save.exception';
 import { EntityNotFoundException } from '../exceptions/types/entity-not-found.exception';
 import { EntityUpdateException } from '../exceptions/types/entity-update.exception';
+import * as bcrypt from 'bcrypt';
+import { UserIsNotConfirmedExeptions } from '../exceptions/types/user-is-not-confirmed.exeptions';
+import { RegistrationExeptions } from '../exceptions/types/registration.exeptions';
+import { EmailService } from '../email/email.service';
 
 @Injectable()
 export class UsersService {
   constructor(
     private readonly repository: UsersRepository,
     private readonly mapper: UsersMapper,
+    private readonly emailService: EmailService,
   ) {}
 
   async create(saveDto: UserSaveDto): Promise<UserDto> {
@@ -23,6 +28,7 @@ export class UsersService {
     }
 
     const entity: User = this.mapper.mapDtoToEntity(saveDto);
+    entity.password = await bcrypt.hash(entity.password, 10);
     entity.role = Role.CUSTOMER;
     entity.active = true;
     await this.repository.save(entity);
@@ -93,5 +99,37 @@ export class UsersService {
 
     user.role = role;
     await this.repository.save(user);
+  }
+
+  async getConfirmedByEmail(email: string): Promise<User> {
+    const user: User | null = await this.repository.findByEmail(email);
+
+    if (!user) {
+      throw new EntityNotFoundException(User.name, undefined, email);
+    }
+
+    if (!user.active) {
+      throw new UserIsNotConfirmedExeptions(email);
+    }
+    return user;
+  }
+  async register(registrationDto: UserSaveDto): Promise<void> {
+    const email: string = registrationDto.email;
+    let user: User | null = await this.repository.findByEmail(email);
+
+    if (!user) {
+      user = new User();
+      user.email = email;
+      user.role = Role.CUSTOMER;
+      user.active = false;
+    } else if (user.active) {
+      throw new RegistrationExeptions(`Email ${email} already in use`);
+    }
+
+    user.password = await bcrypt.hash(registrationDto.password, 10);
+    user.name = registrationDto.name;
+
+    await this.repository.save(user);
+    await this.emailService.sendConfirmationEmail(user);
   }
 }

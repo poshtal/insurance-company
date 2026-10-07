@@ -17,6 +17,7 @@ import { UserDto } from './dto/user.dto';
 import { UserSaveDto } from './dto/user.save-dto';
 import { UserUpdateDto } from './dto/user.update-dto';
 import { ApiOkResponse } from '@nestjs/swagger';
+import { Public, Roles } from '../auth/types/auth.decorators';
 
 // localhost:3000/users
 @Controller('users')
@@ -24,6 +25,7 @@ export class UsersController {
   constructor(private readonly service: UsersService) {}
 
   // CRUD - Create Read Update Delete
+  @Roles(Role.ADMIN, Role.AGENT)
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @ApiOkResponse({
@@ -81,5 +83,11 @@ export class UsersController {
     @Param('role', new ParseEnumPipe(Role)) role: Role,
   ): Promise<void> {
     await this.service.setRole(id, role);
+  }
+  @Public()
+  @Post('register')
+  async register(@Body() registrationDto: UserSaveDto): Promise<string> {
+    await this.service.register(registrationDto);
+    return 'Registration complete. Please check your email.';
   }
 }
