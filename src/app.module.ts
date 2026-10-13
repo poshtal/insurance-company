@@ -11,6 +11,8 @@ import { ConfirmationCodesModule } from './confirmations-codes/confirmation-code
 import { EmailModule } from './email/email.module';
 import { ConfigModule } from '@nestjs/config';
 import { AiModule } from './ai/ai.module';
+import { IngestionModule } from './ingestion/ingestion.module';
+import { VectorStorageModule } from './vector-storage/vector-storage.module';
 
 @Module({
   imports: [
@@ -22,6 +24,8 @@ import { AiModule } from './ai/ai.module';
       isGlobal: true,
     }),
     ConfirmationCodesModule,
+    IngestionModule,
+    VectorStorageModule,
     AuthModule,
     AiModule,
     TypeOrmModule.forRoot({

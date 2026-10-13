@@ -1,10 +1,11 @@
 import { Module } from '@nestjs/common';
-import { ConfirmationCodesModule } from '../confirmations-codes/confirmation-codes.module';
-import { ConfigModule, ConfigService } from '@nestjs/config';
-import { MailerModule } from '@nestjs-modules/mailer';
 import { EmailService } from './email.service';
+import { MailerModule } from '@nestjs-modules/mailer';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ConfirmationCodesModule } from '../confirmations-codes/confirmation-codes.module';
 
 @Module({
+  providers: [EmailService],
   imports: [
     ConfirmationCodesModule,
     MailerModule.forRootAsync({
@@ -24,12 +25,11 @@ import { EmailService } from './email.service';
           },
         },
         defaults: {
-          from: '"Insurance company" <aitstudymax@gmail.com>',
+          from: '"Insurance company" <ait.andrey.mailer@gmail.com>',
         },
       }),
     }),
   ],
-  providers: [EmailService],
   exports: [EmailService],
 })
 export class EmailModule {}
