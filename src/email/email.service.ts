@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
+import { User } from '../users/user.entity';
 import { MailerService } from '@nestjs-modules/mailer';
 import { ConfirmationCodesService } from '../confirmations-codes/confirmation-codes.service';
 import { ConfigService } from '@nestjs/config';
-import { User } from '../users/user.entity';
 
 @Injectable()
 export class EmailService {
@@ -13,21 +13,22 @@ export class EmailService {
   ) {}
 
   async sendConfirmationEmail(user: User): Promise<void> {
-    const codeValue: string =  await this.confirmationCodesService.generateConfirmationCode(user);
+    const codeValue: string =
+      await this.confirmationCodesService.generateConfirmationCode(user);
 
     const link: string = this.buildConfirmationLink(codeValue);
 
     await this.mailerService.sendMail({
       to: user.email,
       subject: 'Confirm your registration',
-      text: `Hello, ${user.name}!\nTo confirm your registration click the link - ${link}`,
+      text: `To confirm your registration click the link - ${link}`,
     });
   }
-  // http://localhost:3001/users/confirm/qwerasdf-zxcv
+
   private buildConfirmationLink(codeValue: string): string {
     const host: string = this.configService.getOrThrow('SERVER_HOST');
     const port: string = this.configService.getOrThrow('SERVER_PORT');
 
-    return `https://${host}:${port}/users/confirm/${codeValue}`;
+    return `http://${host}:${port}/users/confirm/${codeValue}`;
   }
 }
