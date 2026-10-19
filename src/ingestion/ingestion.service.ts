@@ -25,6 +25,6 @@ export class IngestionService {
     const chunks: string[] =
       this.chunkingService.chunkBySizeWithOverlap(cleanedText);
     //  полученные чанки передать в storageService для сохранения в БД
-    await this.storageService.saveToDB(chunks);
+    await this.storageService.saveToDb(chunks);
   }
 }

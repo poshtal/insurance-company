@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsersModule } from './users/users.module';
-import {CarsModule} from './cars/cars.module';
+import { CarsModule } from './cars/cars.module';
 import { PoliciesModule } from './policies/policies.module';
 import { AuthModule } from './auth/auth.module';
 import { APP_GUARD } from '@nestjs/core';
@@ -13,21 +13,20 @@ import { ConfigModule } from '@nestjs/config';
 import { AiModule } from './ai/ai.module';
 import { IngestionModule } from './ingestion/ingestion.module';
 import { VectorStorageModule } from './vector-storage/vector-storage.module';
+import { ChatModule } from './chat/chat.module';
 
 @Module({
   imports: [
     UsersModule,
     CarsModule,
     PoliciesModule,
-    EmailModule,
-    ConfigModule.forRoot({
-      isGlobal: true,
-    }),
+    AuthModule,
     ConfirmationCodesModule,
+    EmailModule,
+    AiModule,
     IngestionModule,
     VectorStorageModule,
-    AuthModule,
-    AiModule,
+    ChatModule,
     TypeOrmModule.forRoot({
       type: 'postgres',
       host: 'localhost',
@@ -37,6 +36,9 @@ import { VectorStorageModule } from './vector-storage/vector-storage.module';
       database: 'Insurance_company',
       autoLoadEntities: true,
       synchronize: true,
+    }),
+    ConfigModule.forRoot({
+      isGlobal: true,
     }),
   ],
   providers: [
