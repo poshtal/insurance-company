@@ -1,6 +1,6 @@
 import { IsNotEmpty, IsString } from 'class-validator';
 
-export class AiChatRequestDto{
+export class AiChatRequestDto {
   @IsString()
   @IsNotEmpty()
   message: string;
