@@ -2,6 +2,9 @@ import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class CleanService {
+  cleanTexts(texts: string[]): string[] {
+  return texts.map((t: string): string => this.cleanText(t));
+}
   cleanText(text: string): string {
     text = this.normalizeLineEndings(text);
     text = this.collapseSpaces(text);

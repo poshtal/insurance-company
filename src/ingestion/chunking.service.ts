@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ConfigurationException } from '../exceptions/types/configuration.exception';
+import { Document } from 'langchain';
+import { IngestDocumentDto } from './dto/ingest-document.dto';
 
 @Injectable()
 export class ChunkingService {
@@ -26,6 +28,68 @@ export class ChunkingService {
       const chunk: string = allWords.slice(start, end).join(' ').trim();
       result.push(chunk);
       start = end;
+    }
+
+    return result;
+  }
+
+  chunkBySizeWithOverlap(
+    texts: string[],
+    fileName: string,
+    ingestDocumentDto: IngestDocumentDto,
+  ): Document[] {
+    const chunks: Document[] = [];
+
+    for (let i: number = 0; i < texts.length; i++) {
+      const currentText: string = texts[i];
+
+      if (currentText && currentText.trim() !== '') {
+        const textParts: string[] =
+          this.chunkOneTextBySizeWithOverlap(currentText);
+
+        for (const textPart of textParts) {
+          const chunk: Document = this.createDocument(
+            textPart,
+            fileName,
+            i + 1,
+            ingestDocumentDto,
+          );
+          chunks.push(chunk);
+        }
+      }
+    }
+
+    return chunks;
+  }
+
+  private createDocument(
+    text: string,
+    fileName: string,
+    pageNumber: number,
+    ingestDocumentDto: IngestDocumentDto,
+  ): Document {
+    const chunk: Document = new Document({ pageContent: text });
+    chunk.metadata.docTitle = fileName;
+    chunk.metadata.page = pageNumber;
+    chunk.metadata.insuranceType = ingestDocumentDto.insuranceType;
+    chunk.metadata.departments = ingestDocumentDto.departments;
+    chunk.metadata.language = ingestDocumentDto.language;
+    return chunk;
+  }
+
+  private chunkOneTextBySizeWithOverlap(text: string): string[] {
+    const chunkSize: number = this.getChunkSize();
+    const overlap: number = this.getOverlap(chunkSize);
+
+    const result: string[] = [];
+    const allWords: string[] = text.split(/\s+/);
+    let start: number = 0;
+
+    while (start < allWords.length) {
+      const end: number = start + chunkSize;
+      const chunk: string = allWords.slice(start, end).join(' ').trim();
+      result.push(chunk);
+      start = end - overlap;
     }
 
     return result;
@@ -63,23 +127,5 @@ export class ChunkingService {
     }
 
     return overlap;
-  }
-
-  chunkBySizeWithOverlap(text: string): string[] {
-    const chunkSize: number = this.getChunkSize();
-    const overlap: number = this.getOverlap(chunkSize);
-
-    const result: string[] = [];
-    const allWords: string[] = text.split(/\s+/);
-    let start: number = 0;
-
-    while (start < allWords.length) {
-      const end: number = start + chunkSize;
-      const chunk: string = allWords.slice(start, end).join(' ').trim();
-      result.push(chunk);
-      start = end - overlap;
-    }
-
-    return result;
   }
 }
