@@ -3,6 +3,8 @@ import { VectorStorageService } from '../vector-storage/vector-storage.service';
 import { CleanService } from './clean.service';
 import { ChunkingService } from './chunking.service';
 import { MultiformatExtractor } from './extractors/multiformat.extractor';
+import { Document } from 'langchain';
+import { IngestDocumentDto } from './dto/ingest-document.dto';
 
 @Injectable()
 export class IngestionService {
@@ -13,18 +15,24 @@ export class IngestionService {
     private readonly chunkingService: ChunkingService,
   ) {}
 
-  async ingest(file: Express.Multer.File): Promise<void> {
+  async ingest(
+    file: Express.Multer.File,
+    ingestDocumentDto: IngestDocumentDto,
+  ): Promise<void> {
     // прочитать текст из переданного файла
-    const text: string = await this.multiformatExtractor.extract(file);
-    //  очистить файл от мусора (лишние пробелы)
-    const cleanedText: string = this.cleanService.cleanText(text);
-    // нижние 2 для предварительной работы с загружаемыми файлами
-    // console.log(cleanedText);
-    // return;
-    //  разбить очищенный текст на чанки
-    const chunks: string[] =
-      this.chunkingService.chunkBySizeWithOverlap(cleanedText);
-    //  полученные чанки передать в storageService для сохранения в БД
+    const pages: string[] = await this.multiformatExtractor.extract(file);
+
+    // очистить файл от мусора (лишние пробелы)
+    const cleanedPages: string[] = this.cleanService.cleanTexts(pages);
+
+    // разбить очищенный текст на чанки
+    const chunks: Document[] = this.chunkingService.chunkBySizeWithOverlap(
+      cleanedPages,
+      file.originalname,
+      ingestDocumentDto,
+    );
+
+    // полученные чанки передать в storageService для сохранения в БД
     await this.storageService.saveToDb(chunks);
   }
 }

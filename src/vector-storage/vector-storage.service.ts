@@ -15,8 +15,8 @@ export class VectorStorageService {
     this.topKValue = Number(this.configService.getOrThrow('TOP_K_VALUE'));
   }
 
-  async saveToDb(texts: string[]): Promise<void> {
-    const documents: Document[] = this.mapTextsToDocuments(texts);
+
+  async saveToDb(documents: Document[]): Promise<void> {
     await this.vectorStore.addDocuments(documents);
   }
 
